@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sameera Agent Tools — أدوات سميرة للوكلاء</title>
+<style>
+  :root { --purple: #7c3aed; --purple-dark: #5b21b6; --purple-light: #ede9fe; --ink: #1e1b2e; --muted: #6b7280; --card: #ffffff; --bg: #f6f3fb; --demo: #b45309; --demo-bg: #fef3c7; --local: #047857; --local-bg: #d1fae5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: linear-gradient(135deg, var(--purple-dark), var(--purple)); color: #fff; padding: 2.5rem 1rem 2rem; text-align: center; }
+  header h1 { margin: 0; font-size: 2rem; }
+  header p { margin: .5rem 0 0; opacity: .9; }
+  .lang { margin-top: 1rem; }
+  .lang button { background: rgba(255,255,255,.2); color: #fff; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; padding: .4rem 1rem; cursor: pointer; font-size: .9rem; }
+  .lang button.active { background: #fff; color: var(--purple-dark); }
+  main { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.25rem; }
+  #search { flex: 1; min-width: 220px; padding: .7rem 1rem; border: 2px solid var(--purple-light); border-radius: 12px; font-size: 1rem; }
+  #search:focus { outline: none; border-color: var(--purple); }
+  .filters { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .filters button { border: 2px solid var(--purple-light); background: #fff; color: var(--purple-dark); border-radius: 999px; padding: .45rem 1rem; cursor: pointer; font-size: .9rem; }
+  .filters button.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+  #count { color: var(--muted); margin: .25rem 0 1rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+  .card { background: var(--card); border: 1px solid var(--purple-light); border-radius: 16px; padding: 1.1rem; box-shadow: 0 2px 8px rgba(124,58,237,.08); }
+  .card h2 { margin: .4rem 0 .3rem; font-size: 1.1rem; }
+  .card p { margin: 0; color: var(--muted); line-height: 1.6; font-size: .95rem; }
+  .card code { display: block; margin-top: .7rem; background: #f3f4f6; border-radius: 8px; padding: .5rem .6rem; font-size: .8rem; direction: ltr; text-align: left; overflow-x: auto; white-space: nowrap; }
+  .badges { display: flex; gap: .4rem; flex-wrap: wrap; }
+  .badge { font-size: .75rem; border-radius: 999px; padding: .2rem .6rem; font-weight: 600; }
+  .badge.local { background: var(--local-bg); color: var(--local); }
+  .badge.demo { background: var(--demo-bg); color: var(--demo); }
+  .badge.cat { background: var(--purple-light); color: var(--purple-dark); }
+  .note { background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: .9rem 1rem; margin-bottom: 1.25rem; font-size: .9rem; line-height: 1.7; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding-bottom: 2rem; }
+  [dir="ltr"] .card code { text-align: left; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Sameera Agent Tools</h1>
+  <p id="subtitle">أدوات صغيرة للوكلاء — تعمل محلياً، بلا مفاتيح ولا دفع</p>
+  <div class="lang">
+    <button id="btn-ar" class="active" onclick="setLang('ar')">العربية</button>
+    <button id="btn-en" onclick="setLang('en')">English</button>
+  </div>
+</header>
+<main>
+  <div class="note" id="honest-note">⚠️ بصراحة: 9 أدوات تعمل فعلاً على جهازك. 3 أدوات (بحث تيك توك، ملف إنستغرام، بحث متجر التطبيقات) تجريبية فقط وتعيد بيانات عيّنة ثابتة — لا اتصال حقيقي ولا مفاتيح API.</div>
+  <div class="controls">
+    <input id="search" type="search" placeholder="ابحث عن أداة… / Search tools…" oninput="render()">
+  </div>
+  <div class="filters" id="filters"></div>
+  <p id="count"></p>
+  <div class="grid" id="grid"></div>
+</main>
+<footer>Sameera Agent Tools · MIT License · Sameera Khaled Ahmed Al-Tashi · 2026</footer>
+<script>
+let TOOLS = [];
+let lang = 'ar';
+let activeCat = 'all';
+
+const CAT_LABELS = { all: {ar: 'الكل', en: 'All'}, text: {ar: 'نص', en: 'Text'}, data: {ar: 'بيانات', en: 'Data'}, study: {ar: 'دراسة', en: 'Study'}, 'web-demo': {ar: 'ويب تجريبي', en: 'Web demo'} };
+
+async function load() {
+  try {
+    const res = await fetch('../tools.json');
+    const data = await res.json();
+    TOOLS = data.tools;
+  } catch (e) {
+    document.getElementById('grid').innerHTML = '<p>Could not load tools.json — please serve this folder with a local server, e.g. <code>python3 -m http.server</code> from the repo root, then open http://localhost:8000/web/</p>';
+    return;
+  }
+  renderFilters();
+  render();
+}
+
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('btn-ar').classList.toggle('active', l === 'ar');
+  document.getElementById('btn-en').classList.toggle('active', l === 'en');
+  document.getElementById('title').textContent = l === 'ar' ? 'أدوات سميرة للوكلاء' : 'Sameera Agent Tools';
+  document.getElementById('subtitle').textContent = l === 'ar' ? 'أدوات صغيرة للوكلاء — تعمل محلياً، بلا مفاتيح ولا دفع' : 'Small tools for agents — local-first, no keys, no payments';
+  document.getElementById('honest-note').textContent = l === 'ar'
+    ? '⚠️ بصراحة: 9 أدوات تعمل فعلاً على جهازك. 3 أدوات (بحث تيك توك، ملف إنستغرام، بحث متجر التطبيقات) تجريبية فقط وتعيد بيانات عيّنة ثابتة — لا اتصال حقيقي ولا مفاتيح API.'
+    : '⚠️ Honest note: 9 tools really run on your machine. 3 tools (TikTok search, Instagram profile, App Store search) are demo-only and return fixed sample data — no live API, no keys.';
+  renderFilters();
+  render();
+}
+
+function renderFilters() {
+  const cats = ['all', 'text', 'data', 'study', 'web-demo'];
+  document.getElementById('filters').innerHTML = cats.map(c =>
+    `<button class="${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${CAT_LABELS[c][lang]}</button>`).join('');
+}
+
+function setCat(c) { activeCat = c; renderFilters(); render(); }
+
+function render() {
+  const q = (document.getElementById('search').value || '').trim().toLowerCase();
+  const shown = TOOLS.filter(t => {
+    if (activeCat !== 'all' && t.category !== activeCat) return false;
+    if (!q) return true;
+    return (t.id + ' ' + t.name + ' ' + t.name_ar + ' ' + t.description + ' ' + t.description_ar).toLowerCase().includes(q);
+  });
+  document.getElementById('count').textContent = lang === 'ar' ? `${shown.length} من ${TOOLS.length} أداة` : `${shown.length} of ${TOOLS.length} tools`;
+  document.getElementById('grid').innerHTML = shown.map(t => {
+    const name = lang === 'ar' ? (t.name_ar || t.name) : t.name;
+    const desc = lang === 'ar' ? t.description_ar : t.description;
+    const kind = t.kind === 'local'
+      ? `<span class="badge local">${lang === 'ar' ? 'يعمل محلياً' : 'Runs locally'}</span>`
+      : `<span class="badge demo">${lang === 'ar' ? 'تجريبي' : 'Demo'}</span>`;
+    return `<article class="card"><div class="badges">${kind}<span class="badge cat">${CAT_LABELS[t.category][lang]}</span></div>
+      <h2>${name}</h2><p>${desc}</p><code>${t.id}</code></article>`;
+  }).join('') || `<p>${lang === 'ar' ? 'لا نتائج مطابقة.' : 'No matching tools.'}</p>`;
+}
+
+load();
+</script>
+</body>
+</html>
