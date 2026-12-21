@@ -5,11 +5,11 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "sameera-agent-tools"
 version = "0.1.0"
-description = "A small, local-first catalog of 12 tools for AI agents, by Sameera Khaled Ahmed Al-Tashi."
+description = "A small, local-first catalog of 12 tools for AI agents, by Sameera Khaled Ahmed ALTASHI."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-authors = [{ name = "Sameera Khaled Ahmed Al-Tashi" }]
+authors = [{ name = "Sameera Khaled Ahmed ALTASHI" }]
 keywords = ["agents", "tools", "catalog", "cli"]
 classifiers = [
     "Programming Language :: Python :: 3",
