@@ -1,7 +1,7 @@
 """Sameera Agent Tools — a small, local-first catalog of tools for AI agents."""
 
 __version__ = "0.1.0"
-__author__ = "Sameera Khaled Ahmed Al-Tashi"
+__author__ = "Sameera Khaled Ahmed ALTASHI"
 
 from .registry import Registry, load_registry
 
