@@ -1,6 +1,6 @@
 # Sameera Agent Tools
 
-A small, honest, local-first catalog of **12 tools for AI agents** — written from scratch by Sameera Khaled Ahmed Al-Tashi. Purple, bilingual (Arabic + English), and dependency-free.
+A small, honest, local-first catalog of **12 tools for AI agents** — written from scratch by Sameera Khaled Ahmed ALTASHI. Purple, bilingual (Arabic + English), and dependency-free.
 
 > Inspired by the *idea* of an agent-tools catalog (a searchable list of tools an agent can call). **Not a copy or fork of any other project**: all code, tool definitions, text and design here are original. No other project's code, branding or copy was used.
 
@@ -110,7 +110,7 @@ sameera-agent-tools/
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Copyright © 2026 Sameera Khaled Ahmed Al-Tashi.
+MIT — see [LICENSE](LICENSE). Copyright © 2026 Sameera Khaled Ahmed ALTASHI.
 
 ---
 
